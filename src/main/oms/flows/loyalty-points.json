@@ -1,0 +1,82 @@
+{
+  "active": true,
+  "overridesKey": null,
+  "basedOnVersion": null,
+  "definition": {
+    "flowKey": "loyalty-points",
+    "name": "Punti fedeltà",
+    "description": "Agganciato a afterOrderSummaryCreated: legge l'OrderSummary (Get Records), calcola i punti = totale + 50 se confezione regalo (Assignment + Decision) e li accredita con il custom method AddLoyaltyPoints.",
+    "trigger": {
+      "event": "Extension.afterOrderSummaryCreated"
+    },
+    "nodes": [
+      {
+        "id": "getSummary",
+        "type": "get",
+        "label": "Legge OrderSummary",
+        "object": "OrderSummary",
+        "filters": [
+          {
+            "field": "orderId",
+            "operator": "EQUALS",
+            "value": "${orderId}"
+          }
+        ],
+        "next": "basePoints"
+      },
+      {
+        "id": "basePoints",
+        "type": "assignment",
+        "label": "Punti base",
+        "assignments": [
+          {
+            "variable": "points",
+            "operator": "SET",
+            "value": "${getSummary.record.totalAmount}"
+          }
+        ],
+        "next": "isGift"
+      },
+      {
+        "id": "isGift",
+        "type": "decision",
+        "label": "Confezione regalo?",
+        "rules": [
+          {
+            "when": "getSummary.record.customFields.giftWrap == true",
+            "next": "giftBonus"
+          }
+        ],
+        "default": "award"
+      },
+      {
+        "id": "giftBonus",
+        "type": "assignment",
+        "label": "Bonus regalo",
+        "assignments": [
+          {
+            "variable": "points",
+            "operator": "ADD",
+            "value": "50"
+          }
+        ],
+        "next": "award"
+      },
+      {
+        "id": "award",
+        "type": "action",
+        "label": "Accredita punti",
+        "action": "AddLoyaltyPoints",
+        "params": {
+          "points": "${vars.points}"
+        },
+        "next": "end"
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "label": "Fine"
+      }
+    ]
+  }
+}

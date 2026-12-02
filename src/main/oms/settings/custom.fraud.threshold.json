@@ -1,0 +1,10 @@
+{
+  "definition": {
+    "key": "custom.fraud.threshold",
+    "label": "Soglia antifrode",
+    "category": "Antifrode",
+    "type": "number",
+    "defaultValue": "70",
+    "description": "Punteggio (0-100) oltre il quale l'ordine viene bloccato per verifica (azione FraudScore)."
+  }
+}

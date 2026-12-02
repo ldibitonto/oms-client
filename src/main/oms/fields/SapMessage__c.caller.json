@@ -1,0 +1,6 @@
+{
+  "objectType": "SapMessage__c",
+  "name": "caller",
+  "label": "Chiave API",
+  "type": "string"
+}

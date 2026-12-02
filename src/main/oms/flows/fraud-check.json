@@ -1,0 +1,49 @@
+{
+  "active": true,
+  "overridesKey": null,
+  "basedOnVersion": null,
+  "definition": {
+    "flowKey": "fraud-check",
+    "name": "Controllo antifrode",
+    "description": "Agganciato al punto di estensione beforeRouting di routing-part1: calcola il punteggio antifrode (custom method FraudScore) e, sopra soglia, blocca l'ordine ON_HOLD con HoldForFraudReview. Il routing riprende quando l'operatore lo sblocca.",
+    "trigger": {
+      "event": "Extension.beforeRouting"
+    },
+    "nodes": [
+      {
+        "id": "score",
+        "type": "action",
+        "label": "Punteggio antifrode",
+        "action": "FraudScore",
+        "next": "isRisky"
+      },
+      {
+        "id": "isRisky",
+        "type": "decision",
+        "label": "Sopra soglia?",
+        "rules": [
+          {
+            "when": "score.risky == true",
+            "next": "hold"
+          }
+        ],
+        "default": "end"
+      },
+      {
+        "id": "hold",
+        "type": "action",
+        "label": "Blocca per verifica",
+        "action": "HoldForFraudReview",
+        "params": {
+          "reason": "${score.reasons}"
+        },
+        "next": "end"
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "label": "Fine"
+      }
+    ]
+  }
+}

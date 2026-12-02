@@ -1,0 +1,6 @@
+{
+  "objectType": "SapMessage__c",
+  "name": "status",
+  "label": "Stato comunicato",
+  "type": "string"
+}

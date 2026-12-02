@@ -1,0 +1,11 @@
+{
+  "objectType": "SapMessage__c",
+  "name": "direction",
+  "label": "Direzione",
+  "type": "select",
+  "options": [
+    "IN",
+    "OUT"
+  ],
+  "defaultValue": "IN"
+}

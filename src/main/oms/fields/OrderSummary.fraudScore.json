@@ -1,0 +1,8 @@
+{
+  "objectType": "OrderSummary",
+  "name": "fraudScore",
+  "label": "Punteggio antifrode",
+  "type": "number",
+  "description": "Scritto dal custom method FraudScore.",
+  "indexed": true
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SapMessage__c",
+  "label": "Messaggio SAP",
+  "pluralLabel": "Messaggi SAP",
+  "description": "Messaggi ricevuti da SAP sull'API /api/ext/sap/fulfillment-status"
+}

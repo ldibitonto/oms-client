@@ -1,0 +1,7 @@
+{
+  "objectType": "OrderSummary",
+  "name": "loyaltyPoints",
+  "label": "Punti fedeltà",
+  "type": "number",
+  "description": "Scritto dal custom method AddLoyaltyPoints."
+}

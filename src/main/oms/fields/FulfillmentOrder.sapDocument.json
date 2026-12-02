@@ -1,0 +1,9 @@
+{
+  "objectType": "FulfillmentOrder",
+  "name": "sapDocument",
+  "label": "Documento SAP",
+  "type": "string",
+  "description": "Numero documento di consegna SAP, scritto dall'API dell'estensione.",
+  "indexed": true,
+  "unique": true
+}

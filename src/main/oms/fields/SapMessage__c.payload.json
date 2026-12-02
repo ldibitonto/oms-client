@@ -1,0 +1,6 @@
+{
+  "objectType": "SapMessage__c",
+  "name": "payload",
+  "label": "Messaggio",
+  "type": "string"
+}

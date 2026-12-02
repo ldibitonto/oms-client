@@ -1,0 +1,6 @@
+Qui "mvnw.cmd oms:schema" (o "oms schema" con la CLI) scrive in com/omsflow/schema una classe per ogni oggetto del
+tenant (FulfillmentOrder, OrderSummary, Case, SapMessage__c, ...) con i campi standard e personalizzati: getter per
+tutti, setter per quelli modificabili, costanti Field per le query (FulfillmentOrder.foNumber.eq(n)) e le picklist
+(FulfillmentOrder.Status.SHIPPED). Si usano con Database (db.one, db.list, db.insert, db.update, ...).
+Se un oggetto o un campo non esiste, il codice non compila: in IntelliJ e al deploy sul server.
+I file non vengono deployati (li genera il server) e si rigenerano quando cambiano i metadati.

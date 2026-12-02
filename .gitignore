@@ -1,0 +1,8 @@
+# stato locale degli strumenti di deploy (sha dell'ultimo deploy/retrieve per file): personale, non va in Git
+.oms/
+# copie scritte da "oms:retrieve" quando un file è cambiato sia in locale sia sul server
+*.server
+target/
+# IntelliJ (le configurazioni condivise di .run/ invece vanno in Git)
+.idea/
+*.iml

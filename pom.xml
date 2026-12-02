@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      Progetto delle estensioni del cliente: custom method (@InvocableAction), servizi REST (@RestEndpoint) e classi
+      di utilità in src/main/java, metadati (oggetti, campi, impostazioni, flow) in src/main/oms.
+      È un repository del cliente, separato dal prodotto: dipende solo da oms-sdk (provided) e usa oms-maven-plugin
+      per il deploy sul tenant, come le classi Apex.
+
+          mvnw.cmd oms:login -Doms.url=http://localhost:8080 -Doms.tenant=default   una volta: token personale
+          mvnw.cmd oms:schema      Schema tipizzato del tenant in src/schema/java
+          mvnw.cmd oms:validate    compila e controlla sul server senza cambiare nulla
+          mvnw.cmd oms:deploy      invia i file cambiati: tutto o niente, conflitti segnalati per file
+          mvnw.cmd oms:retrieve    scarica ciò che hanno deployato gli altri
+      In IntelliJ: pannello Maven > Plugins > oms, oppure le configurazioni "OMS ..." in alto a destra.
+    -->
+    <groupId>com.cliente.oms</groupId>
+    <artifactId>oms-client</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+    <name>Estensioni del cliente</name>
+
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <oms-sdk.version>2.0.0</oms-sdk.version>
+        <oms-maven-plugin.version>1.0.0</oms-maven-plugin.version>
+    </properties>
+
+    <dependencies>
+        <!-- unica dipendenza: le API della piattaforma (le fornisce il server, non entrano nel jar) -->
+        <dependency>
+            <groupId>com.omsflow</groupId>
+            <artifactId>oms-sdk</artifactId>
+            <version>${oms-sdk.version}</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Schema generato dalla piattaforma (mvn oms:schema): sorgente in IntelliJ e nel build locale, MAI deployato -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <id>schema-oms</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>add-source</goal></goals>
+                        <configuration>
+                            <sources><source>src/schema/java</source></sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Deploy sul tenant: mvn oms:login / deploy / validate / retrieve / schema / status -->
+            <plugin>
+                <groupId>com.omsflow</groupId>
+                <artifactId>oms-maven-plugin</artifactId>
+                <version>${oms-maven-plugin.version}</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
