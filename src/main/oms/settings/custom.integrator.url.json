@@ -1,0 +1,10 @@
+{
+  "definition": {
+    "key": "custom.integrator.url",
+    "label": "Indirizzo del system integrator",
+    "category": "System integrator",
+    "type": "string",
+    "defaultValue": "http://localhost:8080/mock/system-integrator",
+    "description": "Indirizzo di base usato dal custom method CreateIntegratorShipment (in locale: il system integrator di prova del prodotto)."
+  }
+}

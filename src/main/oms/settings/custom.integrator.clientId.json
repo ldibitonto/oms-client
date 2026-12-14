@@ -1,0 +1,10 @@
+{
+  "definition": {
+    "key": "custom.integrator.clientId",
+    "label": "Client id del system integrator",
+    "category": "System integrator",
+    "type": "string",
+    "defaultValue": "oms-client",
+    "description": "Client OAuth 2.0 con cui CreateIntegratorShipment chiede il token."
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "active": true,
+  "overridesKey": "fulfillment-export",
+  "basedOnVersion": 1,
+  "definition": {
+    "flowKey": "fulfillment-export-custom",
+    "name": "Fulfillment Export (connettore bloody)",
+    "description": "Personalizzazione del flow del pacchetto Fulfillment Export: il flow legge fulfillment order e ordine, compone la request per il system integrator nel nodo del connettore bloody (operazione exportFo) e mappa la response. L'esito della chiamata chiude da solo l'export (SENT, FO EXPORTED) e resta nella History; un rifiuto o un errore definitivo apre un case.",
+    "trigger": {
+      "event": "FulfillmentExport.Created",
+      "conditions": [
+        {
+          "field": "status",
+          "operator": "EQUALS",
+          "value": "PENDING"
+        }
+      ],
+      "conditionLogic": "AND",
+      "delay": "PT1M"
+    },
+    "nodes": [
+      {
+        "id": "beforeExport",
+        "type": "subflow",
+        "label": "Estensioni prima dell'export",
+        "extensionPoint": "beforeFulfillmentExport",
+        "next": "getFo",
+        "onError": "openCase"
+      },
+      {
+        "id": "getFo",
+        "type": "get",
+        "label": "Legge il fulfillment order",
+        "object": "FulfillmentOrder",
+        "filters": [
+          {
+            "field": "id",
+            "operator": "EQUALS",
+            "value": "${trigger.fulfillmentOrderId}"
+          }
+        ],
+        "next": "getSummary",
+        "onError": "openCase"
+      },
+      {
+        "id": "getSummary",
+        "type": "get",
+        "label": "Legge l'ordine",
+        "object": "OrderSummary",
+        "filters": [
+          {
+            "field": "orderId",
+            "operator": "EQUALS",
+            "value": "${orderId}"
+          }
+        ],
+        "next": "inviaFo",
+        "onError": "openCase"
+      },
+      {
+        "id": "inviaFo",
+        "type": "action",
+        "label": "Invia al system integrator (bloody)",
+        "action": "Connector.bloody.exportFo",
+        "params": {
+          "exportNumber": "${trigger.exportNumber}",
+          "foNumber": "${getFo.record.foNumber}",
+          "orderNumber": "${getSummary.record.orderNumber}",
+          "locationCode": "${getFo.record.locationCode}",
+          "customerEmail": "${getSummary.record.customerEmail}",
+          "shipToCountry": "${getSummary.record.shippingCountry}",
+          "shipToCity": "${getSummary.record.shippingCity}"
+        },
+        "retry": {
+          "max": 8,
+          "backoff": "PT30S"
+        },
+        "next": "mappaRisposta",
+        "onError": "openCase"
+      },
+      {
+        "id": "mappaRisposta",
+        "type": "assignment",
+        "label": "Mappa la response",
+        "assignments": [
+          {
+            "variable": "externalRef",
+            "operator": "SET",
+            "value": "${inviaFo.body.reference}"
+          },
+          {
+            "variable": "accepted",
+            "operator": "SET",
+            "value": "${inviaFo.body.accepted}"
+          }
+        ],
+        "next": "accettato"
+      },
+      {
+        "id": "accettato",
+        "type": "decision",
+        "label": "Accettato?",
+        "rules": [
+          {
+            "when": "vars.accepted == true",
+            "next": "end"
+          }
+        ],
+        "default": "openCase"
+      },
+      {
+        "id": "openCase",
+        "type": "create",
+        "label": "Crea Case",
+        "object": "Case",
+        "values": {
+          "orderId": "${orderId}",
+          "subject": "Export del fulfillment order fallito: verificare il system integrator",
+          "priority": "HIGH",
+          "origin": "Flow"
+        },
+        "next": "end"
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "label": "Fine"
+      }
+    ]
+  }
+}
